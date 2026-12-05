@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Campus Pixel Mural</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #14171f; color: #f3f4f6; margin: 20px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+    #grid { display: grid; grid-template-columns: repeat(16, 24px); gap: 2px; margin: 16px 0; width: fit-content; }
+    .cell { width: 24px; height: 24px; background: #ffffff; border: 1px solid #374151; cursor: pointer; }
+    .cell.selected { outline: 2px solid #f59e0b; z-index: 1; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
+    button.clear { background: #d97706; }
+    button.reset { background: #dc2626; }
+    input { padding: 6px 8px; border-radius: 4px; border: 1px solid #4b5563; background: #1f2937; color: #f9fafb; }
+  </style>
+</head>
+<body>
+  <h1>Campus Pixel Mural</h1>
+  <div class="bar">
+    <span>Selected: <strong id="coords">(0, 0)</strong></span>
+    <span>Total Edits: <strong id="edits">0</strong></span>
+    <span id="meta">Click a tile to inspect</span>
+  </div>
+  <div class="bar">
+    <input type="color" id="color" value="#ef4444" />
+    <input type="text" id="author" placeholder="Your name" value="Anonymous" />
+    <input type="text" id="note" placeholder="Short note" />
+    <button id="placeBtn">Place Pixel</button>
+    <button id="clearBtn" class="clear">Clear Pixel</button>
+    <button id="resetBtn" class="reset">Reset Mural</button>
+  </div>
+  <div id="grid"></div>
+  <script>
+    const W = 16, H = 12, gridEl = document.getElementById("grid");
+    let selected = { x: 0, y: 0 };
+    const cells = {}, pixelInfo = {};
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const div = document.createElement("div");
+        div.className = "cell" + (x === 0 && y === 0 ? " selected" : "");
+        div.onclick = () => {
+          cells[`${selected.x},${selected.y}`].classList.remove("selected");
+          selected = { x, y };
+          div.classList.add("selected");
+          document.getElementById("coords").textContent = `(${x}, ${y})`;
+          const info = pixelInfo[`${x},${y}`];
+          document.getElementById("meta").textContent = info ? `By ${info.author}: ${info.note || "(no note)"}` : "Empty tile";
+        };
+        cells[`${x},${y}`] = div;
+        gridEl.appendChild(div);
+      }
+    }
+    async function loadMural() {
+      for (const key of Object.keys(cells)) {
+        delete pixelInfo[key];
+        cells[key].style.background = "#ffffff";
+        cells[key].title = "";
+      }
+      const res = await fetch("api/pixels.php");
+      const data = await res.json();
+      for (const p of (data.pixels || [])) {
+        const key = `${p.x},${p.y}`;
+        pixelInfo[key] = p;
+        if (cells[key]) { cells[key].style.background = p.color; cells[key].title = `(${p.x}, ${p.y}) - ${p.author}: ${p.note || ""}`; }
+      }
+      if (data.stats) document.getElementById("edits").textContent = data.stats.total_edits;
+      const cur = pixelInfo[`${selected.x},${selected.y}`];
+      document.getElementById("meta").textContent = cur ? `By ${cur.author}: ${cur.note || "(no note)"}` : "Empty tile";
+    }
+    async function sendAction(payload) {
+      await fetch("api/place_pixel.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      await loadMural();
+    }
+    document.getElementById("placeBtn").onclick = () => sendAction({ action: "place", x: selected.x, y: selected.y, color: document.getElementById("color").value, author: document.getElementById("author").value, note: document.getElementById("note").value });
+    document.getElementById("clearBtn").onclick = () => sendAction({ action: "clear", x: selected.x, y: selected.y });
+    document.getElementById("resetBtn").onclick = () => { if (confirm("Clear the entire mural?")) sendAction({ action: "reset" }); };
+    loadMural();
+  </script>
+</body>
+</html>
