@@ -2,83 +2,101 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Campus Pixel Mural</title>
+  <title>✨ Campus Pixel Mural ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; background: #14171f; color: #f3f4f6; margin: 20px; }
-    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
-    #grid { display: grid; grid-template-columns: repeat(16, 24px); gap: 2px; margin: 16px 0; width: fit-content; }
-    .cell { width: 24px; height: 24px; background: #ffffff; border: 1px solid #374151; cursor: pointer; }
-    .cell.selected { outline: 2px solid #f59e0b; z-index: 1; }
-    button { background: #2563eb; color: #fff; border: 0; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
-    button.clear { background: #d97706; }
-    button.reset { background: #dc2626; }
-    input { padding: 6px 8px; border-radius: 4px; border: 1px solid #4b5563; background: #1f2937; color: #f9fafb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 24px; font-family: "Space Grotesk", sans-serif; background: radial-gradient(circle at top left, #ffd6e8, #e0c3fc 45%, #c2e9fb 90%); color: #2b193d; display: flex; justify-content: center; }
+    .card { background: rgba(255,255,255,.88); border: 3px solid #2b193d; border-radius: 24px; padding: 22px; box-shadow: 8px 8px 0 #2b193d; max-width: 680px; width: 100%; text-align: center; }
+    h1 { font-family: "Fredoka", cursive; font-size: 2rem; margin: 0 0 6px; color: #ff3e8a; text-shadow: 2px 2px 0 #2b193d; }
+    .sub { font-size: .9rem; margin-bottom: 14px; color: #5b377a; font-weight: 700; }
+    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
+    .pill { background: #fff3b0; border: 2px solid #2b193d; border-radius: 999px; padding: 5px 12px; font-size: .82rem; font-weight: 700; box-shadow: 3px 3px 0 #2b193d; }
+    .pill.pink { background: #ffc8dd; }
+    .pill.mint { background: #b9fbc0; }
+    .swatches, .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2b193d; cursor: pointer; }
+    .swatch:hover { transform: scale(1.15); }
+    input[type="text"] { padding: 8px 11px; border: 2px solid #2b193d; border-radius: 12px; font-family: inherit; font-weight: 700; color: #2b193d; }
+    input[type="color"] { width: 40px; height: 36px; border: 2px solid #2b193d; border-radius: 10px; cursor: pointer; }
+    button { font-family: "Fredoka", cursive; padding: 8px 15px; border: 2px solid #2b193d; border-radius: 12px; cursor: pointer; box-shadow: 3px 3px 0 #2b193d; }
+    .btn-place { background: #ff69b4; color: #fff; }
+    .btn-clear { background: #ffd166; color: #2b193d; }
+    .btn-reset { background: #ff595e; color: #fff; }
+    #grid-wrap { display: inline-block; padding: 10px; background: #2b193d; border-radius: 16px; }
+    #grid { display: grid; grid-template-columns: repeat(16, 24px); gap: 3px; }
+    .cell { width: 24px; height: 24px; background: #fffafc; border-radius: 5px; cursor: pointer; }
+    .cell.selected { outline: 3px solid #ffbe0b; z-index: 2; }
+    #toast { margin-top: 10px; font-weight: 700; color: #7209b7; min-height: 22px; }
   </style>
 </head>
 <body>
-  <h1>Campus Pixel Mural</h1>
-  <div class="bar">
-    <span>Selected: <strong id="coords">(0, 0)</strong></span>
-    <span>Total Edits: <strong id="edits">0</strong></span>
-    <span id="meta">Click a tile to inspect</span>
+  <div class="card">
+    <h1>✨ Campus Pixel Mural ✨</h1>
+    <div class="sub">pick a square, add a color, and leave a tiny note 🎨✨</div>
+    <div class="pills">
+      <div class="pill">📍 tile: <span id="coords">(0, 0)</span></div>
+      <div class="pill mint">✨ total edits: <span id="edits">0</span></div>
+      <div class="pill pink" id="meta">click a tile to see details 👀</div>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="controls">
+      <input type="color" id="color" value="#ff4d94" />
+      <input type="text" id="author" placeholder="your name ✨" value="Guest" maxlength="50" />
+      <input type="text" id="note" placeholder="add a short note..." maxlength="120" />
+    </div>
+    <div class="controls">
+      <button id="placeBtn" class="btn-place">place pixel ✨</button>
+      <button id="clearBtn" class="btn-clear">clear tile 🧽</button>
+      <button id="resetBtn" class="btn-reset">reset mural 🔄</button>
+    </div>
+    <div id="grid-wrap"><div id="grid"></div></div>
+    <div id="toast">ready when you are 💖</div>
   </div>
-  <div class="bar">
-    <input type="color" id="color" value="#ef4444" />
-    <input type="text" id="author" placeholder="Your name" value="Anonymous" />
-    <input type="text" id="note" placeholder="Short note" />
-    <button id="placeBtn">Place Pixel</button>
-    <button id="clearBtn" class="clear">Clear Pixel</button>
-    <button id="resetBtn" class="reset">Reset Mural</button>
-  </div>
-  <div id="grid"></div>
   <script>
     const W = 16, H = 12, gridEl = document.getElementById("grid");
-    let selected = { x: 0, y: 0 };
-    const cells = {}, pixelInfo = {};
+    const pal = ["#ff4d94","#ffbe0b","#8ac926","#1982c4","#9b5de5","#ff758f","#00f5d4","#2b193d"], sw = document.getElementById("swatches");
+    pal.forEach(h => {
+      const d = document.createElement("div");
+      d.className = "swatch"; d.style.background = h;
+      d.onclick = () => { document.getElementById("color").value = h; say("picked color: " + h + " 🎨"); };
+      sw.appendChild(d);
+    });
+    let sel = { x: 0, y: 0 };
+    const cells = {}, info = {};
+    const say = m => document.getElementById("toast").textContent = m;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        const div = document.createElement("div");
-        div.className = "cell" + (x === 0 && y === 0 ? " selected" : "");
-        div.onclick = () => {
-          cells[`${selected.x},${selected.y}`].classList.remove("selected");
-          selected = { x, y };
-          div.classList.add("selected");
+        const d = document.createElement("div");
+        d.className = "cell" + (x === 0 && y === 0 ? " selected" : "");
+        d.onclick = () => {
+          cells[`${sel.x},${sel.y}`].classList.remove("selected");
+          sel = { x, y }; d.classList.add("selected");
           document.getElementById("coords").textContent = `(${x}, ${y})`;
-          const info = pixelInfo[`${x},${y}`];
-          document.getElementById("meta").textContent = info ? `By ${info.author}: ${info.note || "(no note)"}` : "Empty tile";
+          const p = info[`${x},${y}`];
+          document.getElementById("meta").textContent = p ? `by ${p.author}: "${p.note || "no note"}"` : "empty tile 🤍";
         };
-        cells[`${x},${y}`] = div;
-        gridEl.appendChild(div);
+        cells[`${x},${y}`] = d; gridEl.appendChild(d);
       }
     }
     async function loadMural() {
-      for (const key of Object.keys(cells)) {
-        delete pixelInfo[key];
-        cells[key].style.background = "#ffffff";
-        cells[key].title = "";
-      }
-      const res = await fetch("api/pixels.php");
-      const data = await res.json();
+      for (const k of Object.keys(cells)) { delete info[k]; cells[k].style.background = "#fffafc"; }
+      const r = await fetch("api/pixels.php"), data = await r.json();
       for (const p of (data.pixels || [])) {
-        const key = `${p.x},${p.y}`;
-        pixelInfo[key] = p;
-        if (cells[key]) { cells[key].style.background = p.color; cells[key].title = `(${p.x}, ${p.y}) - ${p.author}: ${p.note || ""}`; }
+        const k = `${p.x},${p.y}`; info[k] = p;
+        if (cells[k]) cells[k].style.background = p.color;
       }
       if (data.stats) document.getElementById("edits").textContent = data.stats.total_edits;
-      const cur = pixelInfo[`${selected.x},${selected.y}`];
-      document.getElementById("meta").textContent = cur ? `By ${cur.author}: ${cur.note || "(no note)"}` : "Empty tile";
+      const cur = info[`${sel.x},${sel.y}`];
+      document.getElementById("meta").textContent = cur ? `by ${cur.author}: "${cur.note || "no note"}"` : "empty tile 🤍";
     }
-    async function sendAction(payload) {
-      await fetch("api/place_pixel.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      await loadMural();
+    async function sendAction(payload, msg) {
+      await fetch("api/place_pixel.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      await loadMural(); say(msg);
     }
-    document.getElementById("placeBtn").onclick = () => sendAction({ action: "place", x: selected.x, y: selected.y, color: document.getElementById("color").value, author: document.getElementById("author").value, note: document.getElementById("note").value });
-    document.getElementById("clearBtn").onclick = () => sendAction({ action: "clear", x: selected.x, y: selected.y });
-    document.getElementById("resetBtn").onclick = () => { if (confirm("Clear the entire mural?")) sendAction({ action: "reset" }); };
+    document.getElementById("placeBtn").onclick = () => sendAction({ action: "place", x: sel.x, y: sel.y, color: document.getElementById("color").value, author: document.getElementById("author").value, note: document.getElementById("note").value }, "pixel placed ✨");
+    document.getElementById("clearBtn").onclick = () => sendAction({ action: "clear", x: sel.x, y: sel.y }, "tile cleared 🧽");
+    document.getElementById("resetBtn").onclick = () => { if (confirm("clear the entire mural?")) sendAction({ action: "reset" }, "mural reset 🌱"); };
     loadMural();
   </script>
 </body>
